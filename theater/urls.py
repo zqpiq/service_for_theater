@@ -15,8 +15,6 @@ router.register("theatre-halls", TheatreHallViewSet)
 router.register("performances", PerformanceViewSet)
 router.register("reservations", ReservationViewSet)
 
-
-
 urlpatterns = [
     path("", include(router.urls)),
 ]

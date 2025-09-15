@@ -1,8 +1,8 @@
 from rest_framework import viewsets
 
-from theater.models import Actor, Genre, Play, TheatreHall, Performance, Reservation
+from theater.models import Actor, Genre, Play, TheatreHall, Performance, Reservation, Ticket
 from theater.serializers import ActorSerializer, GenreSerializer, PlaySerializer, PerformanceSerializer, \
-    TheatreHallSerializer, ReservationSerializer
+    TheatreHallSerializer, ReservationSerializer, TicketSerializer
 
 
 class ActorViewSet(viewsets.ModelViewSet):
@@ -33,3 +33,8 @@ class PerformanceViewSet(viewsets.ModelViewSet):
 class ReservationViewSet(viewsets.ModelViewSet):
     queryset = Reservation.objects.all()
     serializer_class = ReservationSerializer
+
+
+class TicketViewSet(viewsets.ModelViewSet):
+    queryset = Ticket.objects.all()
+    serializer_class = TicketSerializer

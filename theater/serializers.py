@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from theater.models import Actor, Genre, Play, TheatreHall, Performance, Reservation
+from theater.models import Actor, Genre, Play, TheatreHall, Performance, Reservation, Ticket
 
 
 class ActorSerializer(serializers.ModelSerializer):
@@ -44,3 +44,11 @@ class ReservationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Reservation
         fields = ("id", "created_at", "user")
+
+
+class TicketSerializer(serializers.ModelSerializer):
+    performance = PerformanceSerializer(many=True)
+    reservation = ReservationSerializer(many=True)
+    class Meta:
+        model = Ticket
+        fields = ("id", "row", "seat", "performance", "reservation")
