@@ -21,15 +21,15 @@ class PlayViewSet(viewsets.ModelViewSet):
 
 
 class TheatreHallViewSet(viewsets.ModelViewSet):
-    queryset = TheatreHall
+    queryset = TheatreHall.objects.all()
     serializer_class = TheatreHallSerializer
 
 
 class PerformanceViewSet(viewsets.ModelViewSet):
-    queryset = Performance
+    queryset = Performance.objects.all()
     serializer_class = PerformanceSerializer
 
 
 class ReservationViewSet(viewsets.ModelViewSet):
-    queryset = Reservation
+    queryset = Reservation.objects.all()
     serializer_class = ReservationSerializer
