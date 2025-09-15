@@ -1,8 +1,9 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-qe@ha8%ixus==k$8c=f%@+&h2r&^j-2+3))yrd^ch$r5+bk1dl"
+SECRET_KEY = os.getenv("SECRET_KEY")
 
 DEBUG = True
 
