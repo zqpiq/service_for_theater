@@ -2,7 +2,7 @@ from django.urls import path, include
 from rest_framework import routers
 
 from theater.views import ActorViewSet, GenreViewSet, PlayViewSet, TheatreHallViewSet, PerformanceViewSet, \
-    ReservationViewSet
+    ReservationViewSet, TicketViewSet
 
 app_name = "theater"
 
@@ -14,6 +14,7 @@ router.register("plays", PlayViewSet)
 router.register("theatre-halls", TheatreHallViewSet)
 router.register("performances", PerformanceViewSet)
 router.register("reservations", ReservationViewSet)
+router.register("tickets", TicketViewSet)
 
 urlpatterns = [
     path("", include(router.urls)),

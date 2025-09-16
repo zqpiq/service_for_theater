@@ -33,6 +33,10 @@ class TheatreHall(models.Model):
     rows = models.PositiveIntegerField()
     seats_in_row = models.PositiveIntegerField()
 
+    @property
+    def capacity(self):
+        return self.rows * self.seats_in_row
+
     def __str__(self):
         return f"{self.name} ({self.rows} rows x {self.seats_in_row} seats)"
 
@@ -46,7 +50,7 @@ class Performance(models.Model):
         unique_together = ("theatre_hall", "show_time")
 
     def __str__(self):
-        return f"{self.play} {self.show_time}"
+        return f"{self.play}"
 
 
 class Reservation(models.Model):
@@ -60,11 +64,11 @@ class Reservation(models.Model):
 class Ticket(models.Model):
     row = models.PositiveIntegerField()
     seat = models.PositiveIntegerField()
-    performance = models.ForeignKey(Performance, on_delete=models.CASCADE)
-    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE)
+    performance = models.ForeignKey(Performance, on_delete=models.CASCADE, related_name="tickets")
+    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name="tickets")
 
     class Meta:
         unique_together = ("row", "seat", "performance")
 
     def __str__(self):
-        return f"{self.row} {self.seat} performance: {self.performance}"
+        return f"Row: {self.row}; Seat: {self.seat}; Performance: {self.performance}"
