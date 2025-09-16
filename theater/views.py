@@ -18,7 +18,7 @@ class GenreViewSet(viewsets.ModelViewSet):
 
 
 class PlayViewSet(viewsets.ModelViewSet):
-    queryset = Play.objects.all()
+    queryset = Play.objects
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -27,6 +27,11 @@ class PlayViewSet(viewsets.ModelViewSet):
             return PlayDetailSerializer
         return PlayCreateSerializer
 
+    def get_queryset(self):
+        if self.action in ("list", "retrieve"):
+            return self.queryset.prefetch_related("genres", "actors")
+        return self.queryset.all()
+
 
 class TheatreHallViewSet(viewsets.ModelViewSet):
     queryset = TheatreHall.objects.all()
@@ -34,7 +39,7 @@ class TheatreHallViewSet(viewsets.ModelViewSet):
 
 
 class PerformanceViewSet(viewsets.ModelViewSet):
-    queryset = Performance.objects.all()
+    queryset = Performance.objects
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -43,9 +48,14 @@ class PerformanceViewSet(viewsets.ModelViewSet):
             return PerformanceCreateSerializer
         return PerformanceDetailSerializer
 
+    def get_queryset(self):
+        if self.action in ("list", "retrieve"):
+            return self.queryset.select_related("play", "theatre_hall").prefetch_related("play__actors", "play__genres")
+        return self.queryset.all()
+
 
 class ReservationViewSet(viewsets.ModelViewSet):
-    queryset = Reservation.objects.all()
+    queryset = Reservation.objects
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -54,9 +64,14 @@ class ReservationViewSet(viewsets.ModelViewSet):
             return ReservationCreateSerializer
         return ReservationDetailSerializer
 
+    def get_queryset(self):
+        if self.action in ("list", "retrieve"):
+            return self.queryset.select_related("user").prefetch_related("tickets", "tickets__performance", "tickets__performance__play", "tickets__performance__play__actors", "tickets__performance__play__genres")
+        return self.queryset.all()
+
 
 class TicketViewSet(viewsets.ModelViewSet):
-    queryset = Ticket.objects.all()
+    queryset = Ticket.objects
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -64,3 +79,21 @@ class TicketViewSet(viewsets.ModelViewSet):
         elif self.action == "retrieve":
             return TicketDetailSerializer
         return TicketCreateSerializer
+
+    def get_queryset(self):
+        if self.action in ("list", "retrieve"):
+            return (
+                self.queryset
+                .select_related(
+                    "performance",
+                    "performance__play",
+                    "performance__theatre_hall",
+                    "reservation",
+                    "reservation__user"
+                )
+                .prefetch_related(
+                    "performance__play__actors",
+                    "performance__play__genres"
+                )
+            )
+        return self.queryset.all()
