@@ -70,15 +70,6 @@ class PerformanceSerializer(serializers.ModelSerializer):
         fields = ("id", "play", "theatre_hall", "show_time")
 
 
-class PerformanceDetailSerializer(serializers.ModelSerializer):
-    play = PlaySerializer()
-    theatre_hall = TheatreHallSerializer()
-
-    class Meta:
-        model = Performance
-        fields = ("id", "play", "theatre_hall", "show_time")
-
-
 class PerformanceCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Performance
@@ -108,6 +99,7 @@ class TicketNestedCreateSerializer(serializers.ModelSerializer):
         model = Ticket
         fields = ("row", "seat", "performance")
 
+
 class ReservationCreateSerializer(serializers.ModelSerializer):
     tickets = TicketNestedCreateSerializer(many=True, write_only=True, allow_empty=False)
 
@@ -129,6 +121,22 @@ class ReservationShortSerializer(serializers.ModelSerializer):
     class Meta:
         model = Reservation
         fields = ("created_at", "user")
+
+
+class TicketShortSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Ticket
+        fields = ("row", "seat")
+
+
+class PerformanceDetailSerializer(serializers.ModelSerializer):
+    play = PlaySerializer()
+    theatre_hall = TheatreHallSerializer()
+    reserved_tickets = TicketShortSerializer(many=True, read_only=True, source="tickets")
+
+    class Meta:
+        model = Performance
+        fields = ("id", "play", "theatre_hall", "show_time", "reserved_tickets")
 
 
 class TicketDetailSerializer(serializers.ModelSerializer):
