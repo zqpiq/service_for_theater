@@ -1,8 +1,15 @@
 from django.urls import path, include
 from rest_framework import routers
 
-from theater.views import ActorViewSet, GenreViewSet, PlayViewSet, TheatreHallViewSet, PerformanceViewSet, \
-    ReservationViewSet, TicketViewSet
+from theater.views import (
+    ActorViewSet,
+    GenreViewSet,
+    PlayViewSet,
+    TheatreHallViewSet,
+    PerformanceViewSet,
+    ReservationViewSet,
+    TicketViewSet,
+)
 
 app_name = "theater"
 

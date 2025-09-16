@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from theater.models import Actor, Genre, Play, TheatreHall, Performance, Reservation, Ticket
+from theater.models import (
+    Actor,
+    Genre,
+    Play,
+    TheatreHall,
+    Performance,
+    Reservation,
+    Ticket,
+)
 
 admin.site.register(Actor)
 admin.site.register(Genre)

@@ -1,7 +1,15 @@
 from django.db import transaction
 from rest_framework import serializers
 
-from theater.models import Actor, Genre, Play, TheatreHall, Performance, Reservation, Ticket
+from theater.models import (
+    Actor,
+    Genre,
+    Play,
+    TheatreHall,
+    Performance,
+    Reservation,
+    Ticket,
+)
 from user.serializers import UserDetailSerializer
 
 
@@ -84,6 +92,7 @@ class PerformanceShortSerializer(serializers.ModelSerializer):
 
 class ReservationSerializer(serializers.ModelSerializer):
     user = serializers.CharField(source="user.username", read_only=True)
+
     class Meta:
         model = Reservation
         fields = ("id", "created_at", "user", "tickets")
@@ -101,7 +110,9 @@ class TicketNestedCreateSerializer(serializers.ModelSerializer):
 
 
 class ReservationCreateSerializer(serializers.ModelSerializer):
-    tickets = TicketNestedCreateSerializer(many=True, write_only=True, allow_empty=False)
+    tickets = TicketNestedCreateSerializer(
+        many=True, write_only=True, allow_empty=False
+    )
 
     class Meta:
         model = Reservation
@@ -132,7 +143,9 @@ class TicketShortSerializer(serializers.ModelSerializer):
 class PerformanceDetailSerializer(serializers.ModelSerializer):
     play = PlaySerializer()
     theatre_hall = TheatreHallSerializer()
-    reserved_tickets = TicketShortSerializer(many=True, read_only=True, source="tickets")
+    reserved_tickets = TicketShortSerializer(
+        many=True, read_only=True, source="tickets"
+    )
 
     class Meta:
         model = Performance
@@ -142,6 +155,7 @@ class PerformanceDetailSerializer(serializers.ModelSerializer):
 class TicketDetailSerializer(serializers.ModelSerializer):
     performance = PerformanceDetailSerializer()
     reservation = ReservationDetailSerializer()
+
     class Meta:
         model = Ticket
         fields = ("id", "row", "seat", "performance", "reservation")

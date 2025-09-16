@@ -3,6 +3,7 @@ from django.db import models
 
 User = get_user_model()
 
+
 class Actor(models.Model):
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
@@ -58,14 +59,20 @@ class Reservation(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
 
     def __str__(self):
-        return f"Reservation by {self.user.username} at {self.created_at:%Y-%m-%d %H:%M}"
+        return (
+            f"Reservation by {self.user.username} at {self.created_at:%Y-%m-%d %H:%M}"
+        )
 
 
 class Ticket(models.Model):
     row = models.PositiveIntegerField()
     seat = models.PositiveIntegerField()
-    performance = models.ForeignKey(Performance, on_delete=models.CASCADE, related_name="tickets")
-    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name="tickets")
+    performance = models.ForeignKey(
+        Performance, on_delete=models.CASCADE, related_name="tickets"
+    )
+    reservation = models.ForeignKey(
+        Reservation, on_delete=models.CASCADE, related_name="tickets"
+    )
 
     class Meta:
         unique_together = ("row", "seat", "performance")
