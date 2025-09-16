@@ -1,4 +1,5 @@
 from rest_framework import viewsets
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 
 from theater.models import Actor, Genre, Play, TheatreHall, Performance, Reservation, Ticket
 from theater.serializers import ActorSerializer, GenreSerializer, PlaySerializer, PerformanceSerializer, \
@@ -11,10 +12,24 @@ class ActorViewSet(viewsets.ModelViewSet):
     queryset = Actor.objects.all()
     serializer_class = ActorSerializer
 
+    def get_permissions(self):
+        if self.action in ("list", "retrieve"):
+            permission_classes = (AllowAny, )
+        else:
+            permission_classes = (IsAdminUser, )
+        return [permission() for permission in permission_classes]
+
 
 class GenreViewSet(viewsets.ModelViewSet):
     queryset = Genre.objects.all()
     serializer_class = GenreSerializer
+
+    def get_permissions(self):
+        if self.action in ("list", "retrieve"):
+            permission_classes = (AllowAny, )
+        else:
+            permission_classes = (IsAdminUser, )
+        return [permission() for permission in permission_classes]
 
 
 class PlayViewSet(viewsets.ModelViewSet):
@@ -32,10 +47,24 @@ class PlayViewSet(viewsets.ModelViewSet):
             return self.queryset.prefetch_related("genres", "actors")
         return self.queryset.all()
 
+    def get_permissions(self):
+        if self.action in ("list", "retrieve"):
+            permission_classes = (AllowAny, )
+        else:
+            permission_classes = (IsAdminUser, )
+        return [permission() for permission in permission_classes]
+
 
 class TheatreHallViewSet(viewsets.ModelViewSet):
     queryset = TheatreHall.objects.all()
     serializer_class = TheatreHallSerializer
+
+    def get_permissions(self):
+        if self.action in ("list", "retrieve"):
+            permission_classes = (AllowAny, )
+        else:
+            permission_classes = (IsAdminUser, )
+        return [permission() for permission in permission_classes]
 
 
 class PerformanceViewSet(viewsets.ModelViewSet):
@@ -52,6 +81,13 @@ class PerformanceViewSet(viewsets.ModelViewSet):
         if self.action in ("list", "retrieve"):
             return self.queryset.select_related("play", "theatre_hall").prefetch_related("play__actors", "play__genres")
         return self.queryset.all()
+
+    def get_permissions(self):
+        if self.action in ("list", "retrieve"):
+            permission_classes = (AllowAny, )
+        else:
+            permission_classes = (IsAdminUser, )
+        return [permission() for permission in permission_classes]
 
 
 class ReservationViewSet(viewsets.ModelViewSet):
@@ -75,6 +111,13 @@ class ReservationViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+    def get_permissions(self):
+        if self.action in ("create",):
+            permission_classes = (IsAuthenticated, )
+        else:
+            permission_classes = (IsAuthenticated, )
+        return [permission() for permission in permission_classes]
 
 
 class TicketViewSet(viewsets.ModelViewSet):
@@ -108,3 +151,10 @@ class TicketViewSet(viewsets.ModelViewSet):
                 )
             )
         return queryset
+
+    def get_permissions(self):
+        if self.action in ('create', 'update', 'partial_update', "destroy"):
+            permission_classes = (IsAdminUser, )
+        else:
+            permission_classes = (IsAuthenticated, )
+        return [permission() for permission in permission_classes]
