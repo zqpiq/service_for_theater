@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "theater",
     "rest_framework",
     "debug_toolbar",
+    "rest_framework.authtoken"
 ]
 
 MIDDLEWARE = [

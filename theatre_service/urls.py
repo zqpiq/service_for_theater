@@ -4,5 +4,6 @@ from django.urls import path, include
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("api/v1/theater/", include("theater.urls", namespace="theater"))
+    path("api/v1/theater/", include("theater.urls", namespace="theater")),
+    path("api/v1/user/", include("user.urls", namespace="user")),
 ] + debug_toolbar_urls()
