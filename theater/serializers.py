@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 
 from theater.models import Actor, Genre, Play, TheatreHall, Performance, Reservation, Ticket
@@ -102,10 +103,26 @@ class ReservationDetailSerializer(ReservationSerializer):
     tickets = serializers.StringRelatedField(many=True)
 
 
+class TicketNestedCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Ticket
+        fields = ("row", "seat", "performance")
+
 class ReservationCreateSerializer(serializers.ModelSerializer):
+    tickets = TicketNestedCreateSerializer(many=True, write_only=True, allow_empty=False)
+
     class Meta:
         model = Reservation
-        fields = ("id", "created_at", "user")
+        fields = ("id", "tickets")
+
+    def create(self, validated_data):
+        tickets_data = validated_data.pop("tickets", [])
+        user = self.context["request"].user
+        with transaction.atomic():
+            reservation = Reservation.objects.create(user=user)
+            for ticket_data in tickets_data:
+                Ticket.objects.create(reservation=reservation, **ticket_data)
+        return reservation
 
 
 class ReservationShortSerializer(serializers.ModelSerializer):

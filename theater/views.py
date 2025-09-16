@@ -65,9 +65,13 @@ class ReservationViewSet(viewsets.ModelViewSet):
         return ReservationDetailSerializer
 
     def get_queryset(self):
+        queryset = self.queryset.filter(user=self.request.user)
         if self.action in ("list", "retrieve"):
-            return self.queryset.select_related("user").prefetch_related("tickets", "tickets__performance", "tickets__performance__play", "tickets__performance__play__actors", "tickets__performance__play__genres")
-        return self.queryset.all()
+            return queryset.select_related("user").prefetch_related("tickets", "tickets__performance", "tickets__performance__play", "tickets__performance__play__actors", "tickets__performance__play__genres")
+        return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
 
 
 class TicketViewSet(viewsets.ModelViewSet):
@@ -81,9 +85,10 @@ class TicketViewSet(viewsets.ModelViewSet):
         return TicketCreateSerializer
 
     def get_queryset(self):
+        queryset = self.queryset.filter(reservation__user=self.request.user)
         if self.action in ("list", "retrieve"):
             return (
-                self.queryset
+                queryset
                 .select_related(
                     "performance",
                     "performance__play",
@@ -96,4 +101,4 @@ class TicketViewSet(viewsets.ModelViewSet):
                     "performance__play__genres"
                 )
             )
-        return self.queryset.all()
+        return queryset
