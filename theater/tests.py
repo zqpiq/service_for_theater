@@ -5,12 +5,25 @@ from rest_framework.test import APIClient
 from django.contrib.auth import get_user_model
 
 from theater.models import (
-    Actor, Genre, Play, TheatreHall, Performance, Reservation, Ticket
+    Actor,
+    Genre,
+    Play,
+    TheatreHall,
+    Performance,
+    Reservation,
+    Ticket,
 )
 from theater.serializers import (
-    ActorSerializer, GenreSerializer, PlaySerializer, PlayDetailSerializer,
-    TheatreHallSerializer, PerformanceSerializer, PerformanceDetailSerializer,
-    ReservationSerializer, ReservationDetailSerializer, TicketSerializer
+    ActorSerializer,
+    GenreSerializer,
+    PlaySerializer,
+    PlayDetailSerializer,
+    TheatreHallSerializer,
+    PerformanceSerializer,
+    PerformanceDetailSerializer,
+    ReservationSerializer,
+    ReservationDetailSerializer,
+    TicketSerializer,
 )
 
 User = get_user_model()
@@ -33,7 +46,9 @@ class ActorViewSetTest(TestCase):
 
     def test_actor_create_requires_admin(self):
         self.client.force_authenticate(self.admin)
-        res = self.client.post(self.url_list, {"first_name": "Brad", "last_name": "Pitt"})
+        res = self.client.post(
+            self.url_list, {"first_name": "Brad", "last_name": "Pitt"}
+        )
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
 
 
@@ -111,7 +126,9 @@ class PerformanceViewSetTest(TestCase):
             play=self.play, theatre_hall=self.hall, show_time="2025-12-12T12:00:00Z"
         )
         self.url_list = reverse("theater:performance-list")
-        self.url_detail = reverse("theater:performance-detail", args=[self.performance.id])
+        self.url_detail = reverse(
+            "theater:performance-detail", args=[self.performance.id]
+        )
 
     def test_performance_list(self):
         res = self.client.get(self.url_list)
