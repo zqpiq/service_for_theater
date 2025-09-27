@@ -170,3 +170,16 @@ class TicketCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ticket
         fields = ("id", "row", "seat", "performance", "reservation")
+
+    def validate(self, attrs):
+        row = attrs["row"]
+        seat = attrs["seat"]
+        performance = attrs["performance"]
+
+        if Ticket.objects.filter(
+            row=row, seat=seat, performance=performance
+        ).exists():
+            raise serializers.ValidationError(
+                f"Seat {row}-{seat} is already taken for this performance."
+            )
+        return attrs
