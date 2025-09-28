@@ -1,5 +1,9 @@
+import pathlib
+import uuid
+
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.utils.text import slugify
 
 User = get_user_model()
 
@@ -42,10 +46,20 @@ class TheatreHall(models.Model):
         return f"{self.name} ({self.rows} rows x {self.seats_in_row} seats)"
 
 
+def filename_for_performance(instance: "Performance", filename: str) -> pathlib.Path:
+    filename = (
+                f"{slugify(instance.play.title)}--"
+                f"{instance.theatre_hall.name}--"
+                f"{uuid.uuid4()}"
+               ) + pathlib.Path(filename).suffix
+    return pathlib.Path("upload/products/") / pathlib.Path(filename)
+
+
 class Performance(models.Model):
     play = models.ForeignKey(Play, on_delete=models.CASCADE)
     theatre_hall = models.ForeignKey(TheatreHall, on_delete=models.CASCADE)
     show_time = models.DateTimeField()
+    image = models.ImageField(null=True, upload_to=filename_for_performance)
 
     class Meta:
         unique_together = ("theatre_hall", "show_time")
