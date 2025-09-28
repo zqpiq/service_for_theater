@@ -31,16 +31,18 @@ from theater.serializers import (
 )
 
 
-class ActorViewSet(viewsets.ModelViewSet):
-    queryset = Actor.objects.all()
-    serializer_class = ActorSerializer
-
+class BaseTheaterViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
             permission_classes = (AllowAny,)
         else:
             permission_classes = (IsAdminUser,)
         return [permission() for permission in permission_classes]
+
+
+class ActorViewSet(BaseTheaterViewSet):
+    queryset = Actor.objects.all()
+    serializer_class = ActorSerializer
 
     @swagger_auto_schema(
         operation_description="Retrieve a list of all actors.",
@@ -88,16 +90,9 @@ class ActorViewSet(viewsets.ModelViewSet):
         return super().destroy(request, *args, **kwargs)
 
 
-class GenreViewSet(viewsets.ModelViewSet):
+class GenreViewSet(BaseTheaterViewSet):
     queryset = Genre.objects.all()
     serializer_class = GenreSerializer
-
-    def get_permissions(self):
-        if self.action in ("list", "retrieve"):
-            permission_classes = (AllowAny,)
-        else:
-            permission_classes = (IsAdminUser,)
-        return [permission() for permission in permission_classes]
 
     @swagger_auto_schema(
         operation_description="Retrieve a list of all genres.",
@@ -145,7 +140,7 @@ class GenreViewSet(viewsets.ModelViewSet):
         return super().destroy(request, *args, **kwargs)
 
 
-class PlayViewSet(viewsets.ModelViewSet):
+class PlayViewSet(BaseTheaterViewSet):
     queryset = Play.objects
 
     def get_serializer_class(self):
@@ -159,13 +154,6 @@ class PlayViewSet(viewsets.ModelViewSet):
         if self.action in ("list", "retrieve"):
             return self.queryset.prefetch_related("genres", "actors")
         return self.queryset.all()
-
-    def get_permissions(self):
-        if self.action in ("list", "retrieve"):
-            permission_classes = (AllowAny,)
-        else:
-            permission_classes = (IsAdminUser,)
-        return [permission() for permission in permission_classes]
 
     @swagger_auto_schema(
         operation_description="Retrieve a list of all plays.",
@@ -214,16 +202,9 @@ class PlayViewSet(viewsets.ModelViewSet):
 
 
 
-class TheatreHallViewSet(viewsets.ModelViewSet):
+class TheatreHallViewSet(BaseTheaterViewSet):
     queryset = TheatreHall.objects.all()
     serializer_class = TheatreHallSerializer
-
-    def get_permissions(self):
-        if self.action in ("list", "retrieve"):
-            permission_classes = (AllowAny,)
-        else:
-            permission_classes = (IsAdminUser,)
-        return [permission() for permission in permission_classes]
 
     @swagger_auto_schema(
         operation_description="Retrieve a list of all theatre halls.",
@@ -271,7 +252,7 @@ class TheatreHallViewSet(viewsets.ModelViewSet):
         return super().destroy(request, *args, **kwargs)
 
 
-class PerformanceViewSet(viewsets.ModelViewSet):
+class PerformanceViewSet(BaseTheaterViewSet):
     queryset = Performance.objects
 
     def get_serializer_class(self):
@@ -287,13 +268,6 @@ class PerformanceViewSet(viewsets.ModelViewSet):
                 "play", "theatre_hall"
             ).prefetch_related("play__actors", "play__genres")
         return self.queryset.all()
-
-    def get_permissions(self):
-        if self.action in ("list", "retrieve"):
-            permission_classes = (AllowAny,)
-        else:
-            permission_classes = (IsAdminUser,)
-        return [permission() for permission in permission_classes]
 
     @swagger_auto_schema(
         operation_description="Retrieve a list of all performances.",
@@ -341,7 +315,7 @@ class PerformanceViewSet(viewsets.ModelViewSet):
         return super().destroy(request, *args, **kwargs)
 
 
-class ReservationViewSet(viewsets.ModelViewSet):
+class ReservationViewSet(BaseTheaterViewSet):
     queryset = Reservation.objects
 
     def get_serializer_class(self):
@@ -374,13 +348,6 @@ class ReservationViewSet(viewsets.ModelViewSet):
         if not self.request.user.is_authenticated:
             raise PermissionDenied("Authentication required to create a reservation.")
         serializer.save(user=self.request.user)
-
-    def get_permissions(self):
-        if self.action in ("create",):
-            permission_classes = (IsAuthenticated,)
-        else:
-            permission_classes = (IsAuthenticated,)
-        return [permission() for permission in permission_classes]
 
     @swagger_auto_schema(
         operation_description="Retrieve a list of all reservations for the authenticated user.",
@@ -428,7 +395,7 @@ class ReservationViewSet(viewsets.ModelViewSet):
         return super().destroy(request, *args, **kwargs)
 
 
-class TicketViewSet(viewsets.ModelViewSet):
+class TicketViewSet(BaseTheaterViewSet):
     queryset = Ticket.objects
 
     def get_serializer_class(self):
@@ -456,13 +423,6 @@ class TicketViewSet(viewsets.ModelViewSet):
                 "reservation__user",
             ).prefetch_related("performance__play__actors", "performance__play__genres")
         return queryset
-
-    def get_permissions(self):
-        if self.action in ("create", "update", "partial_update", "destroy"):
-            permission_classes = (IsAdminUser,)
-        else:
-            permission_classes = (IsAuthenticated,)
-        return [permission() for permission in permission_classes]
 
     @swagger_auto_schema(
         operation_description="Retrieve a list of all tickets for the authenticated user.",
