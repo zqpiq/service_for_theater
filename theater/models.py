@@ -48,10 +48,10 @@ class TheatreHall(models.Model):
 
 def filename_for_performance(instance: "Performance", filename: str) -> pathlib.Path:
     filename = (
-                f"{slugify(instance.play.title)}--"
-                f"{instance.theatre_hall.name}--"
-                f"{uuid.uuid4()}"
-               ) + pathlib.Path(filename).suffix
+        f"{slugify(instance.play.title)}--"
+        f"{instance.theatre_hall.name}--"
+        f"{uuid.uuid4()}"
+    ) + pathlib.Path(filename).suffix
     return pathlib.Path("upload/products/") / pathlib.Path(filename)
 
 
@@ -73,9 +73,7 @@ class Reservation(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
 
     def __str__(self):
-        return (
-            f"Reservation by {self.user.username} at {self.created_at:%Y-%m-%d %H:%M}"
-        )
+        return f"Reservation by {self.user.email} at {self.created_at:%Y-%m-%d %H:%M}"
 
 
 class Ticket(models.Model):

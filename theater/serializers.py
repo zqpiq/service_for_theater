@@ -54,7 +54,9 @@ class PlayShortSerializer(PlaySerializer):
         fields = ("title", "description")
 
     def get_description(self, obj):
-        return obj.description[:30] + "..."
+        if obj.description and len(obj.description) > 30:
+            return obj.description[:30] + "..."
+        return obj.description or ""
 
 
 class TheatreHallSerializer(serializers.ModelSerializer):
@@ -91,7 +93,7 @@ class PerformanceShortSerializer(serializers.ModelSerializer):
 
 
 class ReservationSerializer(serializers.ModelSerializer):
-    user = serializers.CharField(source="user.username", read_only=True)
+    user = serializers.CharField(source="user.email", read_only=True)
 
     class Meta:
         model = Reservation
@@ -176,9 +178,7 @@ class TicketCreateSerializer(serializers.ModelSerializer):
         seat = attrs["seat"]
         performance = attrs["performance"]
 
-        if Ticket.objects.filter(
-            row=row, seat=seat, performance=performance
-        ).exists():
+        if Ticket.objects.filter(row=row, seat=seat, performance=performance).exists():
             raise serializers.ValidationError(
                 f"Seat {row}-{seat} is already taken for this performance."
             )

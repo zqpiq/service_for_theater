@@ -11,7 +11,6 @@ class UserAPITestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.user_data = {
-            "username": "testuser",
             "email": "test@test.com",
             "password": "strongpass",
             "first_name": "Test",
@@ -26,7 +25,6 @@ class UserAPITestCase(TestCase):
 
     def test_register_user(self):
         data = {
-            "username": "newuser",
             "email": "new@test.com",
             "password": "newpass123",
             "first_name": "New",
@@ -34,7 +32,7 @@ class UserAPITestCase(TestCase):
         }
         res = self.client.post(self.register_url, data)
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
-        self.assertTrue(User.objects.filter(username="newuser").exists())
+        self.assertTrue(User.objects.filter(email="new@test.com").exists())
 
     def test_register_user_short_password(self):
         data = self.user_data.copy()
@@ -45,7 +43,7 @@ class UserAPITestCase(TestCase):
     def test_token_obtain_pair(self):
         res = self.client.post(
             self.token_url,
-            {"username": self.user.username, "password": self.user_data["password"]},
+            {"email": self.user.email, "password": self.user_data["password"]},
         )
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertIn("access", res.data)
@@ -55,14 +53,14 @@ class UserAPITestCase(TestCase):
 
     def test_token_obtain_pair_wrong_password(self):
         res = self.client.post(
-            self.token_url, {"username": self.user.username, "password": "wrongpass"}
+            self.token_url, {"email": self.user.email, "password": "wrongpass"}
         )
         self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_token_verify(self):
         res_token = self.client.post(
             self.token_url,
-            {"username": self.user.username, "password": self.user_data["password"]},
+            {"email": self.user.email, "password": self.user_data["password"]},
         )
         token = res_token.data["access"]
         res = self.client.post(self.token_verify_url, {"token": token})
@@ -75,7 +73,7 @@ class UserAPITestCase(TestCase):
     def test_token_refresh(self):
         res_token = self.client.post(
             self.token_url,
-            {"username": self.user.username, "password": self.user_data["password"]},
+            {"email": self.user.email, "password": self.user_data["password"]},
         )
         refresh = res_token.data["refresh"]
         res = self.client.post(self.token_refresh_url, {"refresh": refresh})
@@ -90,7 +88,7 @@ class UserAPITestCase(TestCase):
         self.client.force_authenticate(user=self.user)
         res = self.client.get(self.manage_url)
         self.assertEqual(res.status_code, status.HTTP_200_OK)
-        self.assertEqual(res.data["username"], self.user.username)
+        self.assertEqual(res.data["email"], self.user.email)
 
     def test_manage_user_update(self):
         self.client.force_authenticate(user=self.user)
